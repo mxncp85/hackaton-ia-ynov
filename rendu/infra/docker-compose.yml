@@ -1,0 +1,35 @@
+# Bonus — Triton Inference Server (alternative à Ollama)
+services:
+  triton:
+    build:
+      context: ../../tritton_server
+      dockerfile: Dockerfile
+    image: techcorp-triton:latest
+    ports:
+      - "8000:8000"   # HTTP
+      - "8001:8001"   # gRPC
+      - "8002:8002"   # Metrics
+    volumes:
+      - ../../model_repository:/models
+    command: tritonserver --model-repository=/models
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+    environment:
+      - PRIVATE_REPO_TOKEN=
+
+  ollama:
+    image: ollama/ollama:latest
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama_data:/root/.ollama
+    environment:
+      - OLLAMA_HOST=0.0.0.0:11434
+
+volumes:
+  ollama_data:
